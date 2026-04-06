@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced OS Quiz</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+.quiz-box {
+    background: #fff;
+    padding: 25px;
+    width: 420px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+#question {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+.option {
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.option:hover { background: #f1f1f1; }
+.correct { background: #c8f7c5; }
+.wrong { background: #f7c5c5; }
+#next {
+    margin-top: 15px;
+    padding: 10px;
+    width: 100%;
+    border: none;
+    background: #667eea;
+    color: white;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+}
+</style>
+</head>
+<body>
+<div class="quiz-box">
+    <div id="question"></div>
+    <div id="options"></div>
+    <button id="next">Next Question</button>
+    <h3 id="result"></h3>
+</div>
+
+<script>
+const questions = [
+{q:"Which scheduling algorithm can cause starvation?",o:["FCFS","Round Robin","Priority Scheduling","SJF"],a:2},
+{q:"What is the main purpose of TLB?",o:["Store instructions","Speed up address translation","Manage disk","Handle interrupts"],a:1},
+{q:"Process waits for I/O in which state?",o:["Ready","Running","Waiting","Terminated"],a:2},
+{q:"Deadlock avoidance algorithm?",o:["Banker's","FIFO","LRU","RR"],a:0},
+{q:"Microkernel feature?",o:["All services kernel","Minimal kernel","No user space","Only FS"],a:1},
+{q:"Belady anomaly in?",o:["FIFO","LRU","Optimal","LFU"],a:0},
+{q:"Race condition?",o:["Deadlock","Concurrent shared access","CPU issue","Memory leak"],a:1},
+{q:"UNIX process creation?",o:["exec","fork","wait","exit"],a:1},
+{q:"Thrashing?",o:["High CPU","Excess paging","Disk fail","Terminate"],a:1},
+{q:"Critical section tool?",o:["Pipes","Semaphores","Paging","Spooling"],a:1},
+{q:"Scheduler function?",o:["Memory","Execution order","Disk","Security"],a:1},
+{q:"External fragmentation?",o:["Paging","Segmentation","VM","Cache"],a:1},
+{q:"Context switch?",o:["Switch memory","Switch CPU","Allocate","Files"],a:1},
+{q:"NOT a kernel type?",o:["Monolithic","Microkernel","Hybrid","Virtual"],a:3},
+{q:"Zombie process?",o:["Running","Terminated but exists","Waiting","Deadlock"],a:1},
+{q:"Best but impractical algo?",o:["FIFO","LRU","Optimal","Second chance"],a:2},
+{q:"Semaphore purpose?",o:["Memory","Sync","File","Interrupt"],a:1},
+{q:"Priority inversion?",o:["Starvation","Deadlock","Low blocks high","Leak"],a:2},
+{q:"Min waiting time?",o:["FCFS","RR","SJF","Priority"],a:2},
+{q:"Copy-on-write?",o:["Always copy","Copy on modify","Copy exec","Before exec"],a:1}
+];
+
+let current = 0;
+let score = 0;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const nextBtn = document.getElementById("next");
+const resultEl = document.getElementById("result");
+
+function loadQuestion(){
+    nextBtn.style.display = "none";
+    optionsEl.innerHTML = "";
+    let q = questions[current];
+    questionEl.innerText = (current+1)+". "+q.q;
+
+    q.o.forEach((opt,i)=>{
+        let div = document.createElement("div");
+        div.innerText = opt;
+        div.classList.add("option");
+        div.onclick = ()=>checkAnswer(div,i);
+        optionsEl.appendChild(div);
+    });
+}
+
+function checkAnswer(selectedEl,index){
+    let correctIndex = questions[current].a;
+    let options = document.querySelectorAll(".option");
+
+    options.forEach((opt,i)=>{
+        opt.onclick = null;
+        if(i===correctIndex) opt.classList.add("correct");
+    });
+
+    if(index===correctIndex){
+        score++;
+    } else {
+        selectedEl.classList.add("wrong");
+    }
+
+    nextBtn.style.display = "block";
+}
+
+nextBtn.onclick = ()=>{
+    current++;
+    if(current < questions.length){
+        loadQuestion();
+    } else {
+        questionEl.innerText = "Quiz Completed 🎉";
+        optionsEl.innerHTML = "";
+        nextBtn.style.display = "none";
+        resultEl.innerText = "Your Score: "+score+" / "+questions.length;
+    }
+};
+
+loadQuestion();
+</script>
+</body>
+</html>
